@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional Weight Calculator</title>
+    <style>
+        /* === PROFESSIONAL DESIGN SYSTEM === */
+        :root {
+            --bg-dark: #0f172a;
+            --bg-card: #1e293b;
+            --bg-card-hover: #334155;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --accent-pink: #ec4899;
+            --text-white: #f8fafc;
+            --text-gray: #94a3b8;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-white);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        header h1 {
+            font-size: 42px;
+            font-weight: 800;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: var(--text-gray);
+            font-size: 18px;
+        }
+
+        /* Grid Layout */
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 25px;
+        }
+
+        @media (max-width: 768px) {
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Input Card */
+        .card {
+            background: var(--bg-card);
+            border-radius: 20px;
+            padding: 30px;
+            transition: 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card h2 {
+            font-size: 20px;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card h2 .icon {
+            font-size: 24px;
+        }
+
+        .card.blue h2 .icon {
+            color: var(--accent-blue);
+        }
+
+        .card.purple h2 .icon {
+            color: var(--accent-purple);
+        }
+
+        .card.pink h2 .icon {
+            color: var(--accent-pink);
+        }
+
+        .card.green h2 .icon {
+            color: var(--success);
+        }
+
+        /* Form Inputs */
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            color: var(--text-gray);
+            font-size: 14px;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .input-group input,
+        .input-group select {
+            width: 100%;
+            padding: 14px 16px;
+            background: var(--bg-dark);
+            border: 2px solid #334155;
+            border-radius: 12px;
+            color: var(--text-white);
+            font-size: 16px;
+            transition: 0.3s;
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.2);
+        }
+
+        button {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 30px rgba(139, 92, 246, 0.4);
+        }
+
+        /* Result Display */
+        .result-card {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .result-card.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .ideal-weight {
+            font-size: 64px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .ideal-weight span {
+            font-size: 24px;
+            color: var(--text-gray);
+        }
+
+        .range-text {
+            color: var(--text-gray);
+            margin-top: 10px;
+            font-size: 16px;
+        }
+
+        /* Status Box */
+        .status-box {
+            padding: 20px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: 700;
+            margin-top: 25px;
+        }
+
+        .status-box.under {
+            background: rgba(59, 130, 246, 0.15);
+            border: 2px solid var(--accent-blue);
+            color: var(--accent-blue);
+        }
+
+        .status-box.over {
+            background: rgba(239, 68, 68, 0.15);
+            border: 2px solid var(--danger);
+            color: var(--danger);
+        }
+
+        .status-box.good {
+            background: rgba(34, 197, 94, 0.15);
+            border: 2px solid var(--success);
+            color: var(--success);
+        }
+
+        /* Suggestion Lists */
+        .suggestion-list {
+            list-style: none;
+        }
+
+        .suggestion-list li {
+            padding: 15px;
+            background: var(--bg-dark);
+            border-radius: 12px;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: 0.3s;
+        }
+
+        .suggestion-list li:hover {
+            transform: translateX(10px);
+            background: #334155;
+        }
+
+        .suggestion-list .emoji {
+            font-size: 24px;
+            width: 40px;
+            text-align: center;
+        }
+
+        .suggestion-list .text {
+            font-size: 15px;
+            color: var(--text-white);
+        }
+
+        .full-width {
+            grid-column: span 2;
+        }
+
+        @media (max-width: 768px) {
+            .full-width {
+                grid-column: span 1;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+        <header>
+            <h1>⚖️ Weight Planner</h1>
+            <p>Enter your details to get personalized recommendations</p>
+        </header>
+
+        <div class="grid">
+            <!-- Input Section -->
+            <div class="card blue full-width">
+                <h2><span class="icon">📋</span> Your Details</h2>
+
+                <div class="grid" style="gap: 15px;">
+                    <div class="input-group">
+                        <label>Gender</label>
+                        <select id="gender">
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>Age</label>
+                        <input type="number" id="age" placeholder="Years">
+                    </div>
+                    <div class="input-group">
+                        <label>Height (cm)</label>
+                        <input type="number" id="height" placeholder="e.g. 175">
+                    </div>
+                    <div class="input-group">
+                        <label>Current Weight (kg)</label>
+                        <input type="number" id="currentWeight" placeholder="e.g. 70">
+                    </div>
+                </div>
+
+                <button onclick="calculateWeight()">Calculate My Plan</button>
+            </div>
+
+            <!-- Ideal Weight Box -->
+            <div class="card purple" id="idealCard">
+                <h2><span class="icon">🎯</span> Ideal Weight</h2>
+                <div class="result-card" id="idealResult">
+                    <div class="ideal-weight"><span id="idealWeight">0</span> <span>kg</span></div>
+                    <div class="range-text">Healthy range: <span id="minWeight">0</span> - <span id="maxWeight">0</span>
+                        kg</div>
+                </div>
+            </div>
+
+            <!-- Status Box -->
+            <div class="card pink" id="statusCard">
+                <h2><span class="icon">📊</span> Your Status</h2>
+                <div class="result-card" id="statusResult">
+                    <div id="statusBox" class="status-box">Click calculate to see status</div>
+                </div>
+            </div>
+
+            <!-- Diet Plan Box -->
+            <div class="card blue" id="dietCard">
+                <h2><span class="icon">🍽️</span> Diet Plan</h2>
+                <ul class="suggestion-list" id="dietList">
+                    <li><span class="emoji">⏳</span><span class="text">Enter your details and calculate to see diet
+                            plan</span></li>
+                </ul>
+            </div>
+
+            <!-- Exercise Plan Box -->
+            <div class="card green" id="exerciseCard">
+                <h2><span class="icon">🏃</span> Exercise Plan</h2>
+                <ul class="suggestion-list" id="exerciseList">
+                    <li><span class="emoji">⏳</span><span class="text">Enter your details and calculate to see exercise
+                            plan</span></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculateWeight() {
+            // Get values
+            var gender = document.getElementById('gender').value;
+            var currentWeight = parseFloat(document.getElementById('currentWeight').value);
+            var height = parseFloat(document.getElementById('height').value);
+            var age = parseInt(document.getElementById('age').value);
+
+            // Validation
+            if (!currentWeight || !height || !age) {
+                alert("Please fill in all fields!");
+                return;
+            }
+
+            // Calculate Ideal Weight using Devine Formula
+            var idealWeight;
+            if (gender === "male") {
+                idealWeight = 50 + 0.91 * (height - 152.4);
+            } else {
+                idealWeight = 45.5 + 0.91 * (height - 152.4);
+            }
+
+            // Age adjustment
+            if (age > 40) {
+                idealWeight = idealWeight - ((age - 40) * 0.25);
+            }
+
+            var minWeight = Math.round(idealWeight * 0.9);
+            var maxWeight = Math.round(idealWeight * 1.1);
+            var idealWeight = Math.round(idealWeight);
+            var diff = currentWeight - idealWeight;
+
+            // Display Ideal Weight
+            document.getElementById('idealWeight').textContent = idealWeight;
+            document.getElementById('minWeight').textContent = minWeight;
+            document.getElementById('maxWeight').textContent = maxWeight;
+            document.getElementById('idealResult').classList.add('show');
+
+            // Status & Suggestions
+            var statusBox = document.getElementById('statusBox');
+            var dietList = document.getElementById('dietList');
+            var exerciseList = document.getElementById('exerciseList');
+
+            if (diff < -5) {
+                // Underweight
+                statusBox.className = "status-box under";
+                statusBox.innerHTML = "⚠️ You need to GAIN " + Math.abs(Math.round(diff)) + " kg";
+
+                dietList.innerHTML = `
+                <li><span class="emoji">🥜</span><span class="text">Eat almonds, walnuts, and cashews daily</span></li>
+                <li><span class="emoji">🥤</span><span class="text">Drink protein shakes with banana</span></li>
+                <li><span class="emoji">🍳</span><span class="text">Eat eggs with breakfast every day</span></li>
+                <li><span class="emoji">🍚</span><span class="text">Increase rice, bread, and pasta portions</span></li>
+                <li><span class="emoji">🥑</span><span class="text">Eat avocados for healthy fats</span></li>
+                <li><span class="emoji">🥩</span><span class="text">Eat chicken, fish, and red meat</span></li>
+            `;
+
+                exerciseList.innerHTML = `
+                <li><span class="emoji">🏋️</span><span class="text">Weight lifting 4 times per week</span></li>
+                <li><span class="emoji">💪</span><span class="text">Do push-ups and squats daily</span></li>
+                <li><span class="emoji">⏱️</span><span class="text">Short workouts (30-45 min only)</span></li>
+                <li><span class="emoji">🚫</span><span class="text">Avoid long distance running</span></li>
+                <li><span class="emoji">🥤</span><span class="text">Have protein shake after workout</span></li>
+            `;
+
+            } else if (diff > 5) {
+                // Overweight
+                statusBox.className = "status-box over";
+                statusBox.innerHTML = "⚠️ You need to LOSE " + Math.round(diff) + " kg";
+
+                dietList.innerHTML = `
+                <li><span class="emoji">🥗</span><span class="text">Eat big salads for lunch</span></li>
+                <li><span class="emoji">🥦</span><span class="text">Eat more vegetables and broccoli</span></li>
+                <li><span class="emoji">🚫</span><span class="text">Avoid sugar, fried food, and junk</span></li>
+                <li><span class="emoji">💧</span><span class="text">Drink 3-4 liters of water daily</span></li>
+                <li><span class="emoji">🍎</span><span class="text">Eat apple or orange between meals</span></li>
+                <li><span class="emoji">⏰</span><span class="text">Have dinner before 7 PM</span></li>
+            `;
+
+                exerciseList.innerHTML = `
+                <li><span class="emoji">🏃</span><span class="text">Run or jog 30 minutes daily</span></li>
+                <li><span class="emoji">🚶</span><span class="text">Walk 10,000 steps every day</span></li>
+                <li><span class="emoji">🚴</span><span class="text">Do cycling or swimming</span></li>
+                <li><span class="emoji">🧘</span><span class="text">Do cardio 4-5 times per week</span></li>
+                <li><span class="emoji">💪</span><span class="text">Light weight training</span></li>
+            `;
+
+            } else {
+                // Good weight
+                statusBox.className = "status-box good";
+                statusBox.innerHTML = "✅ Perfect! Your weight is healthy";
+
+                dietList.innerHTML = `
+                <li><span class="emoji">⚖️</span><span class="text">Maintain your current diet</span></li>
+                <li><span class="emoji">💧</span><span class="text">Drink 2-3 liters of water daily</span></li>
+                <li><span class="emoji">🍎</span><span class="text">Eat fresh fruits and vegetables</span></li>
+                <li><span class="emoji">🥩</span><span class="text">Include protein in every meal</span></li>
+                <li><span class="emoji">🥗</span><span class="text">Avoid processed foods</span></li>
+            `;
+
+                exerciseList.innerHTML = `
+                <li><span class="emoji">🏃</span><span class="text">Exercise 30 minutes daily</span></li>
+                <li><span class="emoji">🏋️</span><span class="text">Light workout 3 times per week</span></li>
+                <li><span class="emoji">🚶</span><span class="text">Stay active throughout the day</span></li>
+                <li><span class="emoji">🧘</span><span class="text">Do yoga or stretching</span></li>
+            `;
+            }
+
+            // Show results
+            document.getElementById('statusResult').classList.add('show');
+        }
+    </script>
+
+</body>
+
+</html>
